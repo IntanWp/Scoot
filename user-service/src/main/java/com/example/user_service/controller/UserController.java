@@ -28,13 +28,19 @@ public class UserController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public User createuser(@Valid @RequestBody CreateUserRequest request){
+    public User createUser(@Valid @RequestBody CreateUserRequest request){
 
         return userService.createUser(request);
     }
 
     @GetMapping("/me")
-    public User getUserById(@RequestHeader("X-User-Id") String userId){
+    public User getCurentUser(@RequestHeader("X-User-Id") String userId){
+
+        return userService.findById(userId);
+    }
+
+    @GetMapping("/{userId}")
+    public User getUserById(@RequestBody String userId){
 
         return userService.findById(userId);
     }
