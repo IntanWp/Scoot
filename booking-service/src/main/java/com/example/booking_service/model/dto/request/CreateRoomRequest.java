@@ -14,5 +14,5 @@ public class CreateRoomRequest {
     @NotNull
     private Integer capacity;
 
-    private Boolean isActive;
+    private Boolean isActive = true;
 }

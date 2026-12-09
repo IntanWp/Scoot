@@ -1,0 +1,338 @@
+{
+  "info": {
+    "name": "Scoot - Rooms",
+    "description": "Room endpoints of Booking Service (port 8080). Run the whole collection in order with the Collection Runner: 'Create room' saves roomId and roomName for the requests after it.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "bookingUrl", "value": "http://localhost:8080" },
+    { "key": "roomId", "value": "" },
+    { "key": "roomName", "value": "" },
+    { "key": "missingRoomId", "value": "999999" }
+  ],
+  "item": [
+    {
+      "name": "Rooms",
+      "item": [
+        {
+          "name": "Create room",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('returns the new roomId', () => pm.expect(body.roomId).to.be.a('number'));",
+                  "pm.test('saves the fields that were sent', () => {",
+                  "    pm.expect(body.capacity).to.eql(6);",
+                  "    pm.expect(body.isActive).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set('roomId', body.roomId);",
+                  "pm.collectionVariables.set('roomName', body.name);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ruang Test {{$timestamp}}\",\n  \"capacity\": 6,\n  \"isActive\": true\n}"
+            },
+            "url": "{{bookingUrl}}/rooms"
+          }
+        },
+        {
+          "name": "Create room without isActive",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('isActive defaults to true (database default)', () => pm.expect(body.isActive).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ruang Default {{$timestamp}}\",\n  \"capacity\": 4\n}"
+            },
+            "url": "{{bookingUrl}}/rooms"
+          }
+        },
+        {
+          "name": "Get all rooms",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('returns a list', () => pm.expect(body).to.be.an('array'));",
+                  "pm.test('list contains the created room', () => {",
+                  "    const id = Number(pm.collectionVariables.get('roomId'));",
+                  "    pm.expect(body.map(r => r.roomId)).to.include(id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{bookingUrl}}/rooms" }
+        },
+        {
+          "name": "Get room by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('returns the right room', () => {",
+                  "    pm.expect(body.roomId).to.eql(Number(pm.collectionVariables.get('roomId')));",
+                  "    pm.expect(body.name).to.eql(pm.collectionVariables.get('roomName'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{bookingUrl}}/rooms/{{roomId}}" }
+        },
+        {
+          "name": "Update capacity only",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('capacity changed', () => pm.expect(body.capacity).to.eql(10));",
+                  "pm.test('fields not sent stay the same', () => {",
+                  "    pm.expect(body.name).to.eql(pm.collectionVariables.get('roomName'));",
+                  "    pm.expect(body.isActive).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"capacity\": 10\n}" },
+            "url": "{{bookingUrl}}/rooms/{{roomId}}"
+          }
+        },
+        {
+          "name": "Deactivate room",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('isActive is now false', () => pm.expect(body.isActive).to.eql(false));",
+                  "pm.test('capacity from the last update is kept', () => pm.expect(body.capacity).to.eql(10));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"isActive\": false\n}" },
+            "url": "{{bookingUrl}}/rooms/{{roomId}}"
+          }
+        },
+        {
+          "name": "Get available rooms (not built yet)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Tomorrow's date, yyyy-MM-dd",
+                  "const d = new Date(Date.now() + 24 * 60 * 60 * 1000);",
+                  "pm.collectionVariables.set('bookingDate', d.toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('returns a list', () => pm.expect(body).to.be.an('array'));",
+                  "pm.test('every room is active and fits 5 people', () => {",
+                  "    body.forEach(r => {",
+                  "        pm.expect(r.isActive).to.eql(true);",
+                  "        pm.expect(r.capacity).to.be.at.least(5);",
+                  "    });",
+                  "});",
+                  "pm.test('the deactivated room is not listed', () => {",
+                  "    const id = Number(pm.collectionVariables.get('roomId'));",
+                  "    pm.expect(body.map(r => r.roomId)).to.not.include(id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{bookingUrl}}/rooms/available?date={{bookingDate}}&slotId=3&attendeeCount=5",
+              "host": ["{{bookingUrl}}"],
+              "path": ["rooms", "available"],
+              "query": [
+                { "key": "date", "value": "{{bookingDate}}" },
+                { "key": "slotId", "value": "3" },
+                { "key": "attendeeCount", "value": "5" }
+              ]
+            },
+            "description": "GET /rooms/available is not in RoomController yet. This request fails until it is added."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rooms - errors",
+      "item": [
+        {
+          "name": "Create - missing name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('code is VALIDATION_FAILED', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"capacity\": 6\n}" },
+            "url": "{{bookingUrl}}/rooms"
+          }
+        },
+        {
+          "name": "Create - capacity 0",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('code is VALIDATION_FAILED', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Ruang Kosong {{$timestamp}}\",\n  \"capacity\": 0\n}" },
+            "url": "{{bookingUrl}}/rooms"
+          }
+        },
+        {
+          "name": "Get - room not found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
+                  "pm.test('code is ROOM_NOT_FOUND', () => pm.expect(pm.response.json().code).to.eql('ROOM_NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{bookingUrl}}/rooms/{{missingRoomId}}" }
+        },
+        {
+          "name": "Get - roomId is not a number",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request, not 500', () => pm.response.to.have.status(400));",
+                  "pm.test('body has a code field', () => pm.expect(pm.response.json()).to.have.property('code'));"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{bookingUrl}}/rooms/abc" }
+        },
+        {
+          "name": "Update - room not found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
+                  "pm.test('code is ROOM_NOT_FOUND', () => pm.expect(pm.response.json().code).to.eql('ROOM_NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"capacity\": 5\n}" },
+            "url": "{{bookingUrl}}/rooms/{{missingRoomId}}"
+          }
+        },
+        {
+          "name": "Update - capacity 0",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('code is VALIDATION_FAILED', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"capacity\": 0\n}" },
+            "url": "{{bookingUrl}}/rooms/{{roomId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
