@@ -11,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -50,9 +52,16 @@ public class RoomService {
 
     }
 
-    public Room findById(String id){
+    public Room findById(Integer id){
 
-        Room room = roomMapper.selectById(id);
+
+        Room room = null;
+        try {
+            room = roomMapper.selectById(id);
+        } catch (NumberFormatException e) {
+            throw new BookingException(ErrorCodeEnum.ROOMID_IS_AN_INTEGER);
+        }
+
         if (room == null) {
             throw new BookingException(ErrorCodeEnum.ROOM_NOT_FOUND);
         };
@@ -60,7 +69,7 @@ public class RoomService {
 
     }
 
-    public Room updateRoom(String id, UpdateRoomRequest request){
+    public Room updateRoom(Integer id, UpdateRoomRequest request){
 
         Room room = roomMapper.selectById(id);
         if (room == null) {
@@ -84,4 +93,8 @@ public class RoomService {
         return roomMapper.selectById(id);
     }
 
+    public List<Room> getAvailableRooms(LocalDate date, Integer slotId, Integer attendeeCount){
+
+        return roomMapper.getAvailableRooms(date, slotId, attendeeCount);
+    }
 }
