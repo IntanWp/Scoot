@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.booking_service.mapper.IncidentCaseAssigneeMapper">
+
+    <delete id="deleteByCaseId">
+        DELETE FROM urgent_case_assignees
+        WHERE case_id = #{case_id}
+    </delete>
+
+</mapper>

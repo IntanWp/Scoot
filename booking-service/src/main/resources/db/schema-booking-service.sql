@@ -50,11 +50,12 @@ CREATE TABLE user_cache (
 
 -- Incidents received through POST /webhooks/cases (upsert by case_id).
 CREATE TABLE urgent_case_cache (
-    case_id     VARCHAR(50) PRIMARY KEY,                -- ID from the incident system, e.g. INC-001
-    source      VARCHAR(50),                            -- system that sent it, e.g. the simulator script
-    priority    INT NOT NULL CHECK (priority BETWEEN 1 AND 3),  -- 1 = P1. A SMALLER number is MORE serious
-    status      VARCHAR(10) NOT NULL CHECK (status IN ('ACTIVE', 'RESOLVED')),
-    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+   case_id            VARCHAR(50) PRIMARY KEY,
+   source             VARCHAR(50),
+   priority           INT NOT NULL CHECK (priority BETWEEN 1 AND 3),
+   status             VARCHAR(10) NOT NULL CHECK (status IN ('ACTIVE', 'RESOLVED')),
+   first_received_at  TIMESTAMPTZ NOT NULL DEFAULT now(),  -- set once, when the case first arrives
+   updated_at         TIMESTAMPTZ NOT NULL DEFAULT now()   -- set on every webhook call
 );
 
 -- Users assigned to each incident. Replaced on every webhook call:

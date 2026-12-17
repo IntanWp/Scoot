@@ -20,3 +20,6 @@ Thumbs.db
 
 # Staging area for files Claude cannot delete directly
 _to_delete/
+
+# Private notes for Claude Code (this repo is public)
+CLAUDE.md
